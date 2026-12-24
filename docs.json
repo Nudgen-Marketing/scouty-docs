@@ -46,6 +46,12 @@
         ]
       },
       {
+        "group": "Integrations",
+        "pages": [
+          "integrations/hubspot"
+        ]
+      },
+      {
         "group": "AI apps (MCP)",
         "pages": [
           "ai-apps/connect",
