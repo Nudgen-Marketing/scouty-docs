@@ -53,6 +53,13 @@
         ]
       },
       {
+        "group": "Developers",
+        "pages": [
+          "developers/api",
+          "developers/webhooks"
+        ]
+      },
+      {
         "group": "Workspace settings",
         "pages": [
           "settings/people",
