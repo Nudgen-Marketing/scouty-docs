@@ -48,7 +48,8 @@
       {
         "group": "Integrations",
         "pages": [
-          "integrations/hubspot"
+          "integrations/hubspot",
+          "integrations/zapier"
         ]
       },
       {

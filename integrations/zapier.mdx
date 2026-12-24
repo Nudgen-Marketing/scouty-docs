@@ -1,0 +1,147 @@
+---
+title: "Connect Zapier"
+sidebarTitle: "Zapier"
+description: "Start a Zap when someone is interested, and send the lead to Pipedrive, Salesforce, Google Sheets, and more."
+keywords: ["Zapier", "Zap", "automation", "integration", "hot leads", "Pipedrive", "Salesforce", "Google Sheets"]
+---
+
+When someone replies that they want a meeting or asks a question, Scouty can start a Zap. Use it to add the lead to your CRM, a spreadsheet, or any other app that Zapier supports.
+
+The connection belongs to one site. To use Zapier with several sites, repeat the steps for each one.
+
+## Before you start
+
+You need:
+
+- the **owner** or **admin** role in your Scouty workspace
+- a Zapier account
+
+## Connect with Scouty's Zapier app
+
+<Steps>
+  <Step title="Open Integrations">
+    In the Scouty sidebar, select **Integrations** under your website. Next to **Zapier**, select **Set up**.
+  </Step>
+  <Step title="Add the app to Zapier">
+    Select **Scouty's Zapier app**. Zapier opens in a new tab. Select **Accept Invite & Build a Zap**.
+  </Step>
+  <Step title="Create an API key">
+    Back in Scouty, select **Create an API key**, then **Create API key**. Copy the key now, because Scouty shows it once.
+  </Step>
+  <Step title="Choose the trigger">
+    In your Zap, choose **Scouty** as the trigger app and **New Hot Lead** as the event.
+  </Step>
+  <Step title="Connect your site">
+    When Zapier asks you to connect Scouty, paste the API key. Zapier names the connection after your site's domain.
+  </Step>
+  <Step title="Test the trigger">
+    Zapier shows up to three of your latest hot leads. If you have none yet, you get a made-up lead named Alex Example, so you can finish the Zap.
+  </Step>
+  <Step title="Choose where leads go">
+    Add an action, such as creating a person in your CRM or a row in Google Sheets. Match its fields to the [lead's fields](#what-your-zap-receives).
+  </Step>
+  <Step title="Publish the Zap">
+    Scouty now lists **Zapier** under **Connected** with the status **On**.
+  </Step>
+</Steps>
+
+<Note>
+  Zapier has not reviewed Scouty's app yet. Until it does, you can add the app only through the link in Scouty, and Zapier says on the invitation that the app is not reviewed. Check that the invitation is for Scouty and comes from an address at `nudgen.net`, the company behind Scouty.
+</Note>
+
+## Check that it works
+
+1. In Scouty, select **Manage** next to **Zapier**.
+2. Select **Send test lead**. Scouty shows "The test lead arrived."
+3. Open the Zap's history in Zapier to see the run.
+
+<Warning>
+  A test lead runs your whole Zap. It adds a made-up person to the app at the end, so delete that record afterward.
+</Warning>
+
+## What your Zap receives
+
+| Field in Zapier | Content |
+| --- | --- |
+| **Lead ID** | The lead. Use it to avoid adding the same lead twice |
+| **Name**, **Job title** | Who the person is |
+| **Email** | The full address, only for people your workspace has unlocked. Otherwise empty |
+| **Masked email** | The partly hidden address, such as `ale***@example.com` |
+| **Company**, **Company website** | Their company |
+| **LinkedIn profile**, **City**, **Country** | Filled in when Scouty knows them |
+| **Latest reply** | The start of what the person last wrote |
+| **Campaign** | The campaign the first email came from |
+| **Why hot** | `wants_meeting` or `question`. Empty when their latest reply is neither |
+| **Became hot at** | When the person became a hot lead |
+| **Conversation in Scouty** | A link to the conversation. Only members of your workspace can open it |
+
+<Tip>
+  If your CRM needs an email address, add a Zapier filter that continues only when **Email** exists. Otherwise the action can fail for people you have not unlocked.
+</Tip>
+
+Each lead starts the Zap the first time it turns hot. Later replies and meetings do not start it again. In rare cases, such as after a connection problem, the same lead can arrive twice with the same **Lead ID**.
+
+## Send the leads you already have
+
+Leads that turned hot before you published the Zap are not sent by themselves. To send those from the last 30 days, select **Manage** next to **Zapier**, then **Resend missed leads**.
+
+If you turn a Zap off and on again, Scouty treats it as a new connection. **Resend missed leads** can then include leads that the Zap already handled.
+
+## Connect with Webhooks by Zapier
+
+You can also connect without Scouty's app. Use this if you want replies or meetings to start a Zap too. Webhooks by Zapier can require a paid Zapier plan.
+
+<Steps>
+  <Step title="Create the webhook in Zapier">
+    Create a Zap, choose **Webhooks by Zapier** as the trigger, and choose the event **Catch Hook**. Copy the webhook URL.
+  </Step>
+  <Step title="Add it in Scouty">
+    Next to **Zapier**, select **Set up**. Paste the address under **Webhook URL** and select **Add destination**.
+  </Step>
+  <Step title="Choose what to send">
+    In the window that opens, choose the events under **What to send**. Turn off **Lead erased** unless your Zap uses it to delete your copy of a lead.
+  </Step>
+  <Step title="Send a test lead">
+    Select **Send test lead** in Scouty, then test the trigger in Zapier. The person's details are under `lead`.
+  </Step>
+  <Step title="Finish and publish the Zap">
+    Choose where leads go, match the fields, and publish the Zap.
+  </Step>
+</Steps>
+
+If you choose more than one event, every one of them starts the same Zap. Add a Zapier filter on `event`, for example `hot_lead.received`, to tell them apart. See [all events and their fields](/developers/webhooks#events).
+
+## Pause or disconnect
+
+| To | Do this | What happens |
+| --- | --- | --- |
+| Pause | In **Manage**, turn off **Send to this destination** | Nothing is sent, and leads that were waiting are canceled. Turn it on again and use **Resend missed leads** |
+| Stop one Zap that uses Scouty's app | Turn off or delete the Zap in Zapier | Scouty removes it from **Connected** |
+| Stop one Zap that uses Webhooks by Zapier | In **Manage**, select **Delete destination**, then turn off the Zap | Scouty stops sending to that address right away |
+| Stop everything made with a key | Next to **API key**, select **Manage**, then **Revoke** | The key stops working, and every Zap connected with it stops receiving leads |
+
+Records that Zapier already added to other apps stay there.
+
+<Warning>
+  Erasing a person in Scouty does not delete them from the apps your Zaps send to. If someone asks you to delete their data, delete it there too.
+</Warning>
+
+## If something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| Zapier cannot connect with the API key | Copy the whole key, which starts with `sk_scouty_`. If you no longer have it, create a new one. A revoked key cannot be used again |
+| Scouty says you have reached the limit of 5 keys | Revoke a key you no longer use. Zaps connected with that key stop |
+| Zapier cannot find Scouty | Open **Scouty's Zapier app** from Scouty and accept the invitation with the Zapier account you use |
+| **Zapier** is not under **Connected** in Scouty | Publish the Zap and check that it is on |
+| "Paste the webhook URL from Zapier." when you add an address | Paste the address from **Catch Hook**. It starts with `https://hooks.zapier.com/` |
+| A lead did not arrive | Select **Manage**, then **Deliveries** to see the reason. If it says "Delivered", check the Zap's history in Zapier |
+
+Scouty tries again for about 7 hours when Zapier does not answer. After that, use **Resend missed leads**.
+
+For help, write to [contact@scouty.to](mailto:contact@scouty.to).
+
+## Related pages
+
+- [Connect HubSpot](/integrations/hubspot) directly, without Zapier
+- [API](/developers/api) and [webhooks](/developers/webhooks), to build your own connection
