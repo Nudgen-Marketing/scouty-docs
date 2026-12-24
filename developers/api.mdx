@@ -1,0 +1,283 @@
+---
+title: "Scouty API"
+sidebarTitle: "API"
+description: "Read the hot leads of your site from your own code, and manage webhooks with an API key."
+keywords: ["API", "API key", "REST", "hot leads", "developers", "bearer token", "Zapier"]
+---
+
+The Scouty API gives your own code the hot leads of one site. A **hot lead** is a person who replied that they want a meeting or asked a question.
+
+With an API key you can:
+
+- read hot leads, newest first
+- see which leads were erased, so you can delete your copies
+- add and remove [webhooks](/developers/webhooks), so Scouty sends you each event as it happens
+
+A key can't send email, change campaigns, or read anything else in your workspace.
+
+```text Base URL
+https://scouty.to/api/v1
+```
+
+Every request uses HTTPS. Requests and answers are JSON, and every time is in UTC in ISO 8601 format, such as `2026-12-24T09:00:00.000Z`.
+
+## Create an API key
+
+You must be an **owner** or **admin** of the workspace.
+
+<Steps>
+  <Step title="Open Integrations">
+    In the sidebar, select **Integrations** under your website.
+  </Step>
+  <Step title="Create the key">
+    Next to **API key**, select **Set up**, then **Create API key**.
+  </Step>
+  <Step title="Copy it now">
+    Scouty shows the key once. Store it where you keep other passwords.
+  </Step>
+</Steps>
+
+Each key belongs to one site. A site can have up to 5 active keys, so you can give each tool its own.
+
+<Warning>
+  Treat a key like a password. Keep it on your server, never in a web page or a mobile app. If it leaks, select **Revoke** next to it: it stops working right away, and the webhooks made with it are deleted.
+</Warning>
+
+## Authentication
+
+Send the key as a bearer token in the `Authorization` header of every request. Keys start with `sk_scouty_`.
+
+```bash
+curl https://scouty.to/api/v1/me \
+  -H "Authorization: Bearer $SCOUTY_API_KEY"
+```
+
+## Endpoints
+
+| Request | What it does |
+| --- | --- |
+| [`GET /me`](#get-the-site-of-a-key) | Shows which site the key belongs to |
+| [`GET /hot-leads`](#list-hot-leads) | Lists hot leads |
+| [`GET /erased-leads`](#list-erased-leads) | Lists leads to delete from your copy |
+| [`GET /webhooks`](#list-webhooks) | Lists the webhooks made with this key |
+| [`POST /webhooks`](#add-a-webhook) | Adds a webhook |
+| [`DELETE /webhooks/{id}`](#delete-a-webhook) | Deletes a webhook |
+
+### Get the site of a key
+
+`GET /me` is a quick way to check that a key works.
+
+```json Answer
+{
+  "project": {
+    "id": "cmexampleproject",
+    "name": "Example Company",
+    "domain": "example.com"
+  }
+}
+```
+
+In the API, your site is called a `project`.
+
+### List hot leads
+
+`GET /hot-leads` lists the hot leads of the site. The person who became hot most recently comes first.
+
+| Parameter | Description |
+| --- | --- |
+| `since` | Optional. Only leads that became hot at or after this time, such as `2026-12-24T09:00:00Z`. A time zone is required. |
+| `campaign_id` | Optional. Only leads of this campaign. |
+| `limit` | Optional. How many leads to return, from 1 to 200. The default is 50. |
+| `cursor` | Optional. The `next_cursor` of the previous page. |
+
+```bash
+curl "https://scouty.to/api/v1/hot-leads?since=2026-12-24T00:00:00Z&limit=100" \
+  -H "Authorization: Bearer $SCOUTY_API_KEY"
+```
+
+```json Answer
+{
+  "leads": [
+    {
+      "id": "cmexamplelead",
+      "person_id": "example-person",
+      "name": "Alex Example",
+      "email": "alex@example.com",
+      "email_masked": "ale***@example.com",
+      "job_title": "Head of Operations",
+      "company_name": "Example Company",
+      "company_domain": "example.com",
+      "linkedin_url": "https://www.linkedin.com/in/example",
+      "city": "London",
+      "country": "United Kingdom",
+      "note": "Could we talk next week?",
+      "campaign_id": "cmexamplecampaign",
+      "campaign_name": "Operations leaders",
+      "why_hot": "wants_meeting",
+      "became_hot_at": "2026-12-24T09:00:00.000Z",
+      "replied_at": "2026-12-24T08:59:12.000Z",
+      "scouty_url": "https://scouty.to/dashboard/cmexampleproject?open=cmexamplelead"
+    }
+  ],
+  "total": 1,
+  "has_more": false,
+  "next_cursor": null,
+  "next_since": "2026-12-24T09:05:00.000Z"
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `leads` | The [leads](#the-lead-object) on this page |
+| `total` | How many leads match `since` and `campaign_id`, on all pages |
+| `has_more` | Whether there is another page |
+| `next_cursor` | Send it as `cursor` to get the next page. `null` on the last page |
+| `next_since` | Send it as `since` the next time you check for new leads |
+
+**To read every page,** repeat the request with the same parameters plus `cursor`, until `has_more` is `false`.
+
+**To check for new leads regularly,** save `next_since` from the first page and send it as `since` next time. It reaches back 5 minutes so that no lead is missed, which means a lead can appear twice. Skip each `id` you already have.
+
+<Tip>
+  To hear about a lead within moments instead of checking, add a [webhook](/developers/webhooks).
+</Tip>
+
+People who unsubscribed are left out, also when they unsubscribe later.
+
+### The lead object
+
+A lead is one conversation with one person. The API and [webhooks](/developers/webhooks) use the same fields.
+
+| Field | Description |
+| --- | --- |
+| `id` | The lead. Use it to recognize a lead you already have |
+| `person_id` | The person. The same person can have more than one lead |
+| `name`, `job_title` | Who they are. Can be `null` |
+| `email` | The full address, only for people your workspace has unlocked. Otherwise `null` |
+| `email_masked` | The partly hidden address, such as `ale***@example.com` |
+| `company_name`, `company_domain` | Their company. `company_domain` can be `null` |
+| `linkedin_url`, `city`, `country` | Can be `null` |
+| `note` | The start of their latest reply |
+| `campaign_id`, `campaign_name` | The campaign the first email came from |
+| `why_hot` | `wants_meeting` or `question`. `null` when their latest reply is neither |
+| `became_hot_at` | When they became a hot lead |
+| `replied_at` | When their latest reply arrived |
+| `scouty_url` | Opens the conversation in Scouty. Only members of your workspace can open it |
+
+Scouty doesn't send phone numbers from its own records. A reply is the person's own text, so `note` can contain one.
+
+### List erased leads
+
+When a person asks to be erased, Scouty stops sending their details. `GET /erased-leads` lists those leads so you can delete your copies. It returns ids only.
+
+| Parameter | Description |
+| --- | --- |
+| `since` | Optional. Only leads erased at or after this time |
+| `limit` | Optional. From 1 to 200. The default is 50 |
+
+```json Answer
+{
+  "leads": [
+    {
+      "id": "cmexamplelead",
+      "person_id": "example-person",
+      "campaign_id": "cmexamplecampaign",
+      "erased_at": "2026-12-24T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+The most recently erased lead comes first. There are no further pages, so check regularly and use `since`.
+
+### List webhooks
+
+`GET /webhooks` lists the webhooks made with this key. Webhooks added on the **Integrations** page or with another key are not included.
+
+```json Answer
+{
+  "webhooks": [
+    {
+      "id": "0f8b6c1e-0000-4000-8000-000000000000",
+      "url": "https://example.com/scouty",
+      "events": ["hot_lead.received", "lead.erased"],
+      "status": "active",
+      "created_at": "2026-12-24T08:00:00.000Z"
+    }
+  ]
+}
+```
+
+`status` is `active`, or `paused` when nothing is sent. An owner or admin can turn a paused webhook on again with **Manage** on the **Integrations** page.
+
+### Add a webhook
+
+`POST /webhooks` tells Scouty to send events to an address of yours.
+
+| Field | Description |
+| --- | --- |
+| `url` | Required. A public `https://` address on port 443 or 8443 |
+| `events` | Optional. A list of [event names](/developers/webhooks#events). The default is `["hot_lead.received"]` |
+
+```bash
+curl -X POST https://scouty.to/api/v1/webhooks \
+  -H "Authorization: Bearer $SCOUTY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com/scouty","events":["hot_lead.received","lead.erased"]}'
+```
+
+```json Answer (201)
+{
+  "id": "0f8b6c1e-0000-4000-8000-000000000000",
+  "events": ["hot_lead.received", "lead.erased"],
+  "signing_secret": "whsec_…"
+}
+```
+
+The API returns `signing_secret` only in this answer. Store it and use it to [check that a request comes from Scouty](/developers/webhooks#check-the-signature).
+
+A site can have up to 20 destinations. Webhooks count toward that limit, together with those added on the **Integrations** page.
+
+### Delete a webhook
+
+`DELETE /webhooks/{id}` stops sending to a webhook made with this key and deletes it. The answer is `204` with no content.
+
+```bash
+curl -X DELETE https://scouty.to/api/v1/webhooks/WEBHOOK_ID \
+  -H "Authorization: Bearer $SCOUTY_API_KEY"
+```
+
+## Errors
+
+An error has an HTTP status and a JSON body. Use `code` in your program. `message` is for people and can change.
+
+```json
+{
+  "error": {
+    "code": "api_key_invalid",
+    "message": "Send a valid Scouty API key as a bearer token."
+  }
+}
+```
+
+| Status | Code | What to do |
+| --- | --- | --- |
+| 400 | `invalid_request` | Correct the parameter named in `message`. |
+| 400 | `integration_url_https`, `integration_url_port`, `integration_url_host`, `integration_url_invalid` | Use a public `https://` address on port 443 or 8443 for the webhook. |
+| 401 | `api_key_invalid` | Check the key. It may have been revoked. |
+| 403 | `site_inactive` | The site is archived. Its keys work again after it is restored. |
+| 404 | `webhook_not_found` | This key has no webhook with that id. |
+| 409 | `integration_duplicate` | This address is already connected to the site. |
+| 409 | `integration_limit` | The site has 20 destinations. Delete one first. |
+| 429 | `rate_limited` | Wait the number of seconds in the `Retry-After` header. |
+| 503 | `temporarily_unavailable` | Try again after the number of seconds in the `Retry-After` header. |
+
+## Rate limit
+
+Each key can make 120 requests a minute.
+
+## Related
+
+- [Webhooks](/developers/webhooks): get each event as it happens
+- [Connect an AI app](/ai-apps/connect): ask Claude or ChatGPT about your hot leads instead of writing code
+- [Privacy Policy](https://scouty.to/privacy#integrations): what Scouty sends to the tools you connect

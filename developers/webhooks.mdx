@@ -1,0 +1,183 @@
+---
+title: "Webhooks"
+description: "Get a signed request at your own address when a lead turns hot, a person replies, or a meeting changes."
+keywords: ["webhook", "events", "signature", "signing secret", "Standard Webhooks", "developers"]
+---
+
+A webhook sends events from one site to an address of yours as they happen. Each event is a `POST` request with a JSON body and a signature that proves it comes from Scouty.
+
+## Add a webhook
+
+You need an address that can be reached from the internet. It must start with `https://` and use port 443 or 8443.
+
+<Tabs>
+  <Tab title="In Scouty">
+    You must be an **owner** or **admin** of the workspace.
+
+    <Steps>
+      <Step title="Open Integrations">
+        In the sidebar, select **Integrations** under your website.
+      </Step>
+      <Step title="Add the address">
+        Next to **Webhook**, select **Set up**, paste your address, and choose the events you want.
+      </Step>
+      <Step title="Store the signing secret">
+        Copy the **Signing secret**. You can see it again later with **Manage**.
+      </Step>
+      <Step title="Send a test">
+        Select **Send test lead**. Your address gets a made-up lead with `"test": true`.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="With the API">
+    Send [`POST /webhooks`](/developers/api#add-a-webhook) with your address and the events you want. The answer contains the signing secret.
+
+    The webhook also appears on the **Integrations** page, where an owner or admin can select **Manage**, then **Send test lead**.
+  </Tab>
+</Tabs>
+
+## Events
+
+| Event | When it is sent |
+| --- | --- |
+| `hot_lead.received` | A person first replies that they want a meeting or asks a question. Sent once for each lead |
+| `reply.received` | The person you emailed replies, whether or not they are interested |
+| `meeting.booked` | A meeting is booked through Scouty |
+| `meeting.moved` | The meeting gets a new time |
+| `meeting.canceled` | The meeting is canceled or declined |
+| `lead.erased` | The person asked to be erased. Delete your copy |
+
+Meetings that people book on an outside booking page don't send events.
+
+An interested reply can send two events, `reply.received` and `hot_lead.received`, if you chose both. Events from before you added the webhook are not sent by themselves.
+
+## What a request looks like
+
+```json hot_lead.received
+{
+  "event": "hot_lead.received",
+  "delivery_id": "5b1f7c1a-0000-4000-8000-000000000000",
+  "created_at": "2026-12-24T09:00:00.000Z",
+  "project_id": "cmexampleproject",
+  "test": false,
+  "lead": {
+    "id": "cmexamplelead",
+    "person_id": "example-person",
+    "name": "Alex Example",
+    "email": null,
+    "email_masked": "ale***@example.com",
+    "job_title": "Head of Operations",
+    "company_name": "Example Company",
+    "company_domain": "example.com",
+    "linkedin_url": "https://www.linkedin.com/in/example",
+    "city": "London",
+    "country": "United Kingdom",
+    "note": "Could we talk next week?",
+    "campaign_id": "cmexamplecampaign",
+    "campaign_name": "Operations leaders",
+    "why_hot": "wants_meeting",
+    "became_hot_at": "2026-12-24T09:00:00.000Z",
+    "replied_at": "2026-12-24T08:59:12.000Z",
+    "scouty_url": "https://scouty.to/dashboard/cmexampleproject?open=cmexamplelead"
+  }
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `event` | The event name |
+| `delivery_id` | The delivery. It stays the same when Scouty sends the request again |
+| `created_at` | When the event happened |
+| `project_id` | Your site |
+| `test` | `true` only for **Send test lead** |
+| `lead` | The [lead](/developers/api#the-lead-object), with the same fields as in the API |
+
+Some events carry more:
+
+<AccordionGroup>
+  <Accordion title="reply.received">
+    The body also has `reply`:
+
+    | Field | Description |
+    | --- | --- |
+    | `id` | The reply |
+    | `intent` | How Scouty read it: `wants_meeting`, `question`, `not_interested`, `out_of_office`, or `other`. `null` when it has not been read |
+    | `is_hot` | `true` for `wants_meeting` and `question` |
+    | `subject` | The subject line |
+    | `text` | What the person wrote, without the quoted earlier emails. Up to 10,000 characters |
+    | `received_at` | When it arrived |
+  </Accordion>
+  <Accordion title="meeting.booked, meeting.moved, and meeting.canceled">
+    The body also has `meeting`:
+
+    | Field | Description |
+    | --- | --- |
+    | `id` | The meeting |
+    | `start_at`, `end_at` | The meeting time |
+    | `old_start_at` | The earlier start time. Only for `meeting.moved`, otherwise `null` |
+    | `status` | `scheduled`, `accepted`, `declined`, or `canceled` |
+    | `join_url` | The link to join. Can be `null` |
+    | `campaign_id`, `campaign_name` | The campaign the first email came from |
+  </Accordion>
+  <Accordion title="lead.erased">
+    `lead` has only `id`, `person_id`, and `campaign_id`. Use them to find and delete your copy.
+  </Accordion>
+</AccordionGroup>
+
+## Check the signature
+
+Anyone who learns your address can send requests to it, so check each one before you use it. Scouty follows the [Standard Webhooks](https://www.standardwebhooks.com) format, and that project has ready-made libraries for many languages.
+
+| Header | Description |
+| --- | --- |
+| `webhook-id` | The same value as `delivery_id` |
+| `webhook-timestamp` | When this request was sent, in seconds since January 1, 1970 |
+| `webhook-signature` | `v1,` followed by the signature |
+
+To check it yourself, sign `webhook-id`, `webhook-timestamp`, and the raw body, joined with dots. Use HMAC-SHA256 and the part of your signing secret after `whsec_`, decoded from Base64.
+
+```js Node.js
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+// rawBody is the request body exactly as it arrived, before you parse the JSON.
+export function isFromScouty(headers, rawBody, signingSecret) {
+  const id = headers["webhook-id"];
+  const timestamp = headers["webhook-timestamp"];
+
+  // Refuse requests older than 5 minutes, so nobody can replay an old one.
+  const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!(age <= 300)) return false;
+
+  const key = Buffer.from(signingSecret.replace(/^whsec_/, ""), "base64");
+  const expected = createHmac("sha256", key).update(`${id}.${timestamp}.${rawBody}`).digest();
+
+  return String(headers["webhook-signature"] ?? "").split(" ").some((part) => {
+    const [version, signature = ""] = part.split(",");
+    const given = Buffer.from(signature, "base64");
+    return version === "v1" && given.length === expected.length && timingSafeEqual(given, expected);
+  });
+}
+```
+
+## Answer the request
+
+Answer with any `2xx` status within 10 seconds. If the work takes longer, save the event, answer, and do the work afterwards.
+
+| Your answer | What Scouty does |
+| --- | --- |
+| `2xx` | Counts the event as delivered |
+| `408`, `429`, `5xx`, no answer in time, or a connection problem | Tries again, up to 8 times in all over about 7 hours. Follows your `Retry-After` header, up to 6 hours |
+| `410` | Pauses the webhook and drops what was waiting |
+| Anything else, including a redirect | Does not try again |
+
+**The same event can arrive more than once.** Remember each `delivery_id` you have handled and ignore repeats.
+
+## If events don't arrive
+
+1. Open **Integrations** in Scouty and select **Manage** next to the webhook.
+2. Check that **Send to this destination** is on and that the event you expect is selected.
+3. Open **Deliveries** to see each request from the last 30 days and why it failed.
+4. Fix the problem at your address, then select **Send test lead**.
+5. If hot leads were missed, select **Resend missed leads** to send those from the last 30 days again.
+
+You can also read hot leads at any time with the [API](/developers/api#list-hot-leads).
