@@ -1,0 +1,124 @@
+---
+title: "Connect HubSpot"
+sidebarTitle: "HubSpot"
+description: "Send interested leads from Scouty to HubSpot as contacts and deals."
+keywords: ["HubSpot", "CRM", "integration", "contacts", "deals", "pipeline"]
+---
+
+When someone replies that they want a meeting or asks a question, Scouty adds them to your HubSpot account as a contact and opens a deal. You keep working the lead in HubSpot, with a link back to the conversation in Scouty.
+
+The connection belongs to one site. Each site can use one HubSpot account.
+
+## Before you start
+
+You need:
+
+- the **owner** or **admin** role in your Scouty workspace
+- a HubSpot user who is a **Super Admin** or has **App Marketplace access**
+
+## Connect your account
+
+<Steps>
+  <Step title="Open Integrations">
+    In the sidebar, select **Integrations** under your website.
+  </Step>
+  <Step title="Start the connection">
+    Next to **HubSpot**, select **Connect**, then **Connect** again in the window that opens. HubSpot opens.
+  </Step>
+  <Step title="Approve access">
+    Choose the HubSpot account, review the [permissions](#what-scouty-can-access), and approve them.
+  </Step>
+  <Step title="Check the result">
+    You return to Scouty, which shows "HubSpot is connected." HubSpot is now listed under **Connected** with the status **On**.
+  </Step>
+</Steps>
+
+<Note>
+  Scouty is not listed in the HubSpot Marketplace yet. Until it is, HubSpot warns you about this and asks you to type "I accept the risk" before you can continue. Check that the app is named Scouty and that you started from `https://scouty.to`.
+</Note>
+
+## Choose which leads become deals
+
+Next to **HubSpot**, select **Manage**. Under **Settings**, choose who gets a deal and where it starts, then select **Save**.
+
+| **Create deals for** | What HubSpot gets |
+| --- | --- |
+| **Hot leads** | A contact and a deal for each person who wants a meeting or asked a question. This is the default |
+| **Hot and undecided leads** | The same, and also for people who replied without saying yes or no |
+| **Nobody, contacts only** | A contact for each hot lead, and no deals |
+
+New deals start in the first stage of your first pipeline. Choose another **Pipeline** and **Stage** to change that.
+
+## Send the leads you already have
+
+Leads that turned hot before you connected are not sent by themselves. To add them, select **Manage** next to **HubSpot**, then **Sync now**. Scouty shows how many hot leads are not in HubSpot yet.
+
+You can use **Sync now** more than once. It does not create the same contact or deal twice.
+
+## What Scouty adds to HubSpot
+
+**A new contact** gets the name, job title, company, city, and country that Scouty knows.
+
+Scouty fills in the email address only for people your workspace has unlocked. For everyone else, the email field stays empty and the contact links to the conversation in Scouty.
+
+**A contact you already have** keeps all its values. Scouty finds it by email address, so only when your workspace has unlocked the person. Otherwise Scouty adds a new contact, which you can merge in HubSpot.
+
+On every contact, new or existing, Scouty fills in its own fields:
+
+| Contact field | Content |
+| --- | --- |
+| **Scouty person ID** | How Scouty finds the contact again |
+| **Scouty conversation** | The link to the conversation in Scouty |
+| **LinkedIn (Scouty)** | The person's LinkedIn profile |
+| **Last reply (Scouty)** | What the person last wrote, shortened, when Scouty sent the lead |
+
+**A deal** is named after the person and their company, and is linked to the contact. Its **Scouty lead ID** field lets Scouty recognize it. After that the deal is yours: Scouty never moves, changes, or deletes it.
+
+Scouty does not send meetings or later replies to HubSpot. It has no field for phone numbers, but a number that a person wrote in a reply can appear in **Last reply (Scouty)**.
+
+## What Scouty can access
+
+HubSpot asks you to approve these permissions:
+
+| Permission | Why Scouty needs it |
+| --- | --- |
+| Read and change contacts | To find a contact you already have, or add a new one |
+| Read and change deals | To open a deal and avoid a second one |
+| Read and change contact and deal fields | To create the Scouty fields above and list your pipelines and stages |
+
+## Check what was sent
+
+Select **Manage** next to **HubSpot**, then **Deliveries**. The list shows the last 50 deliveries from the past 30 days, and the reason when one did not arrive.
+
+## Pause, disconnect, or uninstall
+
+| To | Do this | What happens to your data |
+| --- | --- | --- |
+| Pause | In **Manage**, turn off **Send to this destination** | Nothing is sent, and leads that were waiting are canceled. Turn it on again and use **Sync now** to send the hot leads |
+| Disconnect | In **Manage**, select **Disconnect** and confirm | Scouty stops sending and gives up its access. Contacts, deals, and Scouty fields stay in HubSpot |
+| Uninstall | In HubSpot, open **Settings → Integrations → Connected Apps**. Next to Scouty, select **Actions → Uninstall** | HubSpot removes Scouty's access. Then disconnect in Scouty too |
+
+After you disconnect in Scouty, HubSpot can still list the app under **Connected Apps** until you uninstall it there.
+
+<Warning>
+  Erasing a person in Scouty does not remove them from HubSpot. If someone asks you to delete their data, delete the contact in HubSpot too.
+</Warning>
+
+## If something goes wrong
+
+| You see | What to do |
+| --- | --- |
+| "HubSpot wasn't connected because access wasn't approved." | Start again and approve the permissions. If HubSpot does not let you, ask a HubSpot Super Admin |
+| "Couldn't connect HubSpot. Please try again." | Start again from **Integrations** in the same browser, and finish within 15 minutes |
+| "HubSpot needs you to sign in again. Leads wait here until you do." | Open **Manage** and select **Reconnect**. Waiting leads are then sent |
+| "The pipeline or stage you chose no longer exists in HubSpot. Choose another one." | Choose another **Pipeline** and **Stage**, select **Save**, then **Sync now** |
+| "HubSpot didn't allow it" in **Deliveries** | Check that the person who connected Scouty can still edit contacts and deals in HubSpot, then reconnect |
+
+To connect a different HubSpot account, disconnect the current one first.
+
+For help, write to [contact@scouty.to](mailto:contact@scouty.to).
+
+## Related pages
+
+- [Conversations](/email/conversations)
+- [Webhooks](/developers/webhooks) and the [API](/developers/api), to send hot leads to other tools
