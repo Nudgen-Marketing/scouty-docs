@@ -1,0 +1,105 @@
+---
+title: "Extension privacy and troubleshooting"
+sidebarTitle: "Privacy and troubleshooting"
+description: "See what the extension reads and keeps, remove data, disconnect, and fix common problems."
+keywords: ["browser extension", "privacy", "troubleshooting", "disconnect", "uninstall", "remove a capture"]
+---
+
+The extension reads one person at a time, only when you ask it to. This page explains what it reads, where that goes, and what to do when something doesn't work.
+
+## What it reads
+
+| When | What it reads |
+| --- | --- |
+| You select **Capture** | The person's profile, experience, and skills, and their recent posts, comments, and reactions, as LinkedIn shows them to you |
+| You select **Quick check first** | Only the top of the profile page you are on |
+| You open the extension on a profile | Nothing on the page. It only sends the profile's address to Scouty, to check whether you already have a plan |
+
+It opens only pages you could open yourself, and selects only "see more" and "show more results" to read them in full.
+
+## What it never does
+
+- Post, like, comment, connect, or send messages for you
+- Read your password, messages, contacts, or feed
+- Read a profile you didn't choose
+- Send anything to LinkedIn
+
+## Where the data goes
+
+- **Captures** go to your Scouty workspace, where every member can see them.
+- **Scouty's AI provider** receives the text needed to write the plan or answer a quick check.
+- **Quick checks** are not kept.
+- **Captures and plans** are kept until 12 months after the plan was last used, or 12 months after the capture when there is no plan. You can remove them sooner.
+
+The [Privacy Policy](https://scouty.to/privacy#scouty-b2b) has the full details.
+
+## Remove a capture
+
+1. Open the lead's plan in Scouty. If you see **What was read**, select it.
+2. Select the line that shows how many captures are stored.
+3. Next to the capture, select **Remove**, then confirm with **Remove capture**.
+
+<Warning>
+  This can't be undone. If it is the last capture of this person, their analysis and plan are deleted too.
+</Warning>
+
+Anyone can ask Scouty to delete everything it holds from their profile. They write to [contact@scouty.to](mailto:contact@scouty.to) with their profile address.
+
+## Switch workspace, disconnect, or uninstall
+
+Select the gear icon in the extension to see your account, workspace, and version.
+
+| To | Do this | What happens |
+| --- | --- | --- |
+| Use another workspace | Select **Switch workspace** | The extension disconnects, then asks you to sign in and choose a workspace |
+| Disconnect | Select **Disconnect**, or **Revoke access** in Scouty under [Settings → Connected Apps](/settings/connected-apps) | The extension can't capture until you sign in again. Captures and plans stay in Scouty |
+| Uninstall | Disconnect first. Then right-click the Scouty icon in the toolbar and remove the extension from Chrome | Captures and plans stay in Scouty |
+
+## If something goes wrong
+
+### Connecting
+
+| You see | What to do |
+| --- | --- |
+| **Verify your email to connect** | Open the verification email, then return to the window and select **I've verified my email** |
+| **Allow access**, in the extension | Select **Allow**, so the extension can open the profiles you choose |
+| **Connect to Scouty again** | Select **Connect** within a few minutes to save what was already read |
+| **Update Scouty** | Select **Update** to install the latest version |
+| **Not available yet** | Capture isn't on for your account. Ask your workspace owner, or write to us |
+| **Your extension is connected to another workspace**, in Scouty | Select the gear icon in the extension, then **Switch workspace** |
+
+### Capturing
+
+| You see | What to do |
+| --- | --- |
+| **Open a lead's profile** | Open the person's main profile page, then select the Scouty icon again |
+| **Captured today**, or another day | Select **See results here**, or **Capture again** to refresh |
+| **Already capturing** | Finish or stop the other capture first |
+| **Sign in to this site** | Sign in to LinkedIn, then select **Try again** |
+| **This site wants to check it's you** | Finish LinkedIn's check, wait a while, then capture again |
+| **Can't read this profile** | LinkedIn shows you only part of this profile, so it can't be captured |
+| **This profile has moved** | Select **Capture this page** |
+| **Partly done** | Select **Capture again** to read the rest |
+| **Sending to Scouty…**, **You're offline**, or **Scouty isn't responding** | Keep the browser open. The extension keeps trying until the capture is sent |
+| **The page changed**, **This capture stopped**, **This capture timed out**, or **Something went wrong** | Open the profile and start the capture again |
+| **That's all for today** | Your workspace has used its captures for now. Try again later |
+| **Can't capture this profile** | Scouty doesn't keep data about this person |
+
+If long posts are cut short, set LinkedIn to English or Vietnamese and capture again.
+
+### Quick check and plan
+
+| You see | What to do |
+| --- | --- |
+| **Couldn't check this profile** or **Too many quick checks for now** | Try again later, or capture the profile |
+| **Open Scouty to confirm this is the right person** | Select **Open in Scouty** and [confirm the person](/browser-extension/follow-the-plan#write-the-plan) |
+| **Couldn't write the plan** | Select **Try again**. What you captured is kept |
+| **No plans left for now** or **No analyses left for now** | Your workspace has used its plans for the last 24 hours. Try again later |
+
+Still stuck? Select the flag icon (**Report a problem**) at the top of the extension, or write to [contact@scouty.to](mailto:contact@scouty.to). To share an idea, select the message icon (**Send feedback**). Nothing from the profiles you visit is sent with your message.
+
+## Related pages
+
+- [Install and capture](/browser-extension/install-and-capture)
+- [Follow the plan](/browser-extension/follow-the-plan)
+- [Connected Apps](/settings/connected-apps), to review or revoke the connection
