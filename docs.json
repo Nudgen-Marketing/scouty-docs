@@ -40,6 +40,14 @@
         ]
       },
       {
+        "group": "Browser extension",
+        "pages": [
+          "browser-extension/install-and-capture",
+          "browser-extension/follow-the-plan",
+          "browser-extension/privacy-and-troubleshooting"
+        ]
+      },
+      {
         "group": "Meetings",
         "pages": [
           "meetings/google-calendar"
